@@ -1,0 +1,69 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "depguard"
+version = "0.0.0"
+description = "DepGuard: preventing hallucinated and vulnerable package installs by AI coding agents."
+readme = "README.md"
+requires-python = ">=3.12"
+license = { file = "LICENSE" }
+authors = [{ name = "DepGuard Team" }]
+# Initial dependency set taken from the project's proposed stack (see ADR-001).
+# These are NOT final. Add an HTTP client, a PostgreSQL driver/ORM and any other
+# library only when the architecture decision is recorded in docs/architecture/.
+dependencies = [
+    "fastapi",
+    "pydantic>=2",
+    "uvicorn",
+]
+
+[project.optional-dependencies]
+ml = ["lightgbm", "scikit-learn", "shap"]
+mcp = ["mcp"]
+cache = ["redis"]
+dev = ["pytest", "hypothesis", "ruff"]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/depguard"]
+
+# --- Pytest -----------------------------------------------------------------
+[tool.pytest.ini_options]
+minversion = "8.0"
+testpaths = ["tests"]
+pythonpath = ["src"]
+addopts = "-ra --strict-markers"
+markers = [
+    "integration: tests that touch external services or the database",
+    "system: end-to-end tests",
+    "security: security-focused tests",
+    "performance: performance / load tests",
+]
+
+# --- Ruff -------------------------------------------------------------------
+[tool.ruff]
+target-version = "py312"
+line-length = 100
+src = ["src", "tests"]
+extend-exclude = ["experiments/results", "experiments/datasets"]
+
+[tool.ruff.lint]
+select = [
+    "E",   # pycodestyle errors
+    "F",   # pyflakes
+    "W",   # pycodestyle warnings
+    "I",   # isort
+    "B",   # flake8-bugbear
+    "UP",  # pyupgrade
+    "S",   # flake8-bandit (security)
+    "C4",  # flake8-comprehensions
+    "SIM", # flake8-simplify
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101"]  # allow assert in tests
+
+[tool.ruff.format]
+quote-style = "double"
+indent-style = "space"

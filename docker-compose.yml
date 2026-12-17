@@ -1,0 +1,26 @@
+# Placeholder development stack. Not final; review when the architecture is approved.
+# Usage: copy .env.example to .env, then `docker compose up -d postgres`.
+services:
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-depguard}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+      POSTGRES_DB: ${POSTGRES_DB:-depguard}
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+  # Redis is optional initially: start it with `docker compose --profile cache up -d`.
+  redis:
+    image: redis:7
+    profiles: ["cache"]
+    ports:
+      - "6379:6379"
+
+  # API service intentionally omitted: no application exists yet.
+  # Add it (with a Dockerfile under docker/) once the API is implemented.
+
+volumes:
+  pgdata:
