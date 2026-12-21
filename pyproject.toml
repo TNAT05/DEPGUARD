@@ -33,7 +33,9 @@ packages = ["src/depguard"]
 minversion = "8.0"
 testpaths = ["tests"]
 pythonpath = ["src"]
-addopts = "-ra --strict-markers"
+# importlib mode: test dirs have no __init__.py, so same-named test files in different
+# dirs (unit/integration/...) would otherwise collide.
+addopts = "-ra --strict-markers --import-mode=importlib"
 markers = [
     "integration: tests that touch external services or the database",
     "system: end-to-end tests",
