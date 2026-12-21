@@ -1,5 +1,6 @@
 # Placeholder development stack. Not final; review when the architecture is approved.
 # Usage: copy .env.example to .env, then `docker compose up -d postgres`.
+# Ports are bound to localhost only; Redis has no authentication configured.
 services:
   postgres:
     image: postgres:16
@@ -8,7 +9,7 @@ services:
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
       POSTGRES_DB: ${POSTGRES_DB:-depguard}
     ports:
-      - "${POSTGRES_PORT:-5432}:5432"
+      - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
 
@@ -17,7 +18,7 @@ services:
     image: redis:7
     profiles: ["cache"]
     ports:
-      - "6379:6379"
+      - "127.0.0.1:6379:6379"
 
   # API service intentionally omitted: no application exists yet.
   # Add it (with a Dockerfile under docker/) once the API is implemented.
